@@ -13,8 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedBatchesRouteImport } from './routes/_authenticated/batches'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedTestsRouteImport } from './routes/_authenticated/tests'
 import { Route as AuthenticatedMothersIndexRouteImport } from './routes/_authenticated/mothers.index'
 import { Route as AuthenticatedMothersIdRouteImport } from './routes/_authenticated/mothers.$id'
+import { Route as AuthenticatedStrainsIndexRouteImport } from './routes/_authenticated/strains.index'
+import { Route as AuthenticatedStrainsCodeRouteImport } from './routes/_authenticated/strains.$code'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -35,6 +39,16 @@ const AuthenticatedBatchesRoute = AuthenticatedBatchesRouteImport.update({
   path: '/batches',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTestsRoute = AuthenticatedTestsRouteImport.update({
+  id: '/tests',
+  path: '/tests',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMothersIndexRoute =
   AuthenticatedMothersIndexRouteImport.update({
     id: '/mothers/',
@@ -46,20 +60,40 @@ const AuthenticatedMothersIdRoute = AuthenticatedMothersIdRouteImport.update({
   path: '/mothers/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedStrainsIndexRoute =
+  AuthenticatedStrainsIndexRouteImport.update({
+    id: '/strains/',
+    path: '/strains/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedStrainsCodeRoute =
+  AuthenticatedStrainsCodeRouteImport.update({
+    id: '/strains/$code',
+    path: '/strains/$code',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/batches': typeof AuthenticatedBatchesRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/tests': typeof AuthenticatedTestsRoute
   '/mothers/$id': typeof AuthenticatedMothersIdRoute
+  '/strains/$code': typeof AuthenticatedStrainsCodeRoute
   '/mothers/': typeof AuthenticatedMothersIndexRoute
+  '/strains/': typeof AuthenticatedStrainsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/batches': typeof AuthenticatedBatchesRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/tests': typeof AuthenticatedTestsRoute
   '/mothers/$id': typeof AuthenticatedMothersIdRoute
+  '/strains/$code': typeof AuthenticatedStrainsCodeRoute
   '/mothers': typeof AuthenticatedMothersIndexRoute
+  '/strains': typeof AuthenticatedStrainsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -67,22 +101,48 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/batches': typeof AuthenticatedBatchesRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/tests': typeof AuthenticatedTestsRoute
   '/_authenticated/mothers/$id': typeof AuthenticatedMothersIdRoute
+  '/_authenticated/strains/$code': typeof AuthenticatedStrainsCodeRoute
   '/_authenticated/mothers/': typeof AuthenticatedMothersIndexRoute
+  '/_authenticated/strains/': typeof AuthenticatedStrainsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/batches' | '/mothers/$id' | '/mothers/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/batches'
+    | '/dashboard'
+    | '/tests'
+    | '/mothers/$id'
+    | '/strains/$code'
+    | '/mothers/'
+    | '/strains/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/batches' | '/mothers/$id' | '/mothers'
+  to:
+    | '/'
+    | '/auth'
+    | '/batches'
+    | '/dashboard'
+    | '/tests'
+    | '/mothers/$id'
+    | '/strains/$code'
+    | '/mothers'
+    | '/strains'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/batches'
+    | '/_authenticated/dashboard'
+    | '/_authenticated/tests'
     | '/_authenticated/mothers/$id'
+    | '/_authenticated/strains/$code'
     | '/_authenticated/mothers/'
+    | '/_authenticated/strains/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -121,6 +181,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBatchesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tests': {
+      id: '/_authenticated/tests'
+      path: '/tests'
+      fullPath: '/tests'
+      preLoaderRoute: typeof AuthenticatedTestsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/mothers/': {
       id: '/_authenticated/mothers/'
       path: '/mothers'
@@ -135,19 +209,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMothersIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/strains/': {
+      id: '/_authenticated/strains/'
+      path: '/strains'
+      fullPath: '/strains/'
+      preLoaderRoute: typeof AuthenticatedStrainsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/strains/$code': {
+      id: '/_authenticated/strains/$code'
+      path: '/strains/$code'
+      fullPath: '/strains/$code'
+      preLoaderRoute: typeof AuthenticatedStrainsCodeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedBatchesRoute: typeof AuthenticatedBatchesRoute
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedTestsRoute: typeof AuthenticatedTestsRoute
   AuthenticatedMothersIdRoute: typeof AuthenticatedMothersIdRoute
+  AuthenticatedStrainsCodeRoute: typeof AuthenticatedStrainsCodeRoute
   AuthenticatedMothersIndexRoute: typeof AuthenticatedMothersIndexRoute
+  AuthenticatedStrainsIndexRoute: typeof AuthenticatedStrainsIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBatchesRoute: AuthenticatedBatchesRoute,
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedTestsRoute: AuthenticatedTestsRoute,
   AuthenticatedMothersIdRoute: AuthenticatedMothersIdRoute,
+  AuthenticatedStrainsCodeRoute: AuthenticatedStrainsCodeRoute,
   AuthenticatedMothersIndexRoute: AuthenticatedMothersIndexRoute,
+  AuthenticatedStrainsIndexRoute: AuthenticatedStrainsIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

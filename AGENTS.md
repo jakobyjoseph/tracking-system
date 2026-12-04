@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Schedule math lives in src/lib/schedule.ts as pure functions with tests in src/test/schedule.test.ts; anchor B246 and the supply offset are constants there so changes update every projection.
+- Tracker pages sit under src/routes/_authenticated (ssr:false) and read Lovable Cloud tables from the browser via src/lib/data.ts hooks; RLS gives every signed-in team member full access (one shared workspace).

@@ -13,7 +13,7 @@ export function PageHeader({ title, sub, action }: { title: string; sub?: string
   );
 }
 
-export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: string; tone?: "warn" | "ok" }) {
+export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: string | undefined; tone?: "warn" | "ok" | undefined }) {
   return (
     <div className="rounded-lg border bg-card p-4">
       <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
