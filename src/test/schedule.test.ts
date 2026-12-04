@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import { batchInfo, batchForDate, projectMother, quotaTarget, readyForBatch, setForBatch } from "@/lib/schedule";
+
+describe("batch rotation", () => {
+  it("rotates sets 1 → 2 → 3 starting at B246", () => {
+    expect(setForBatch(246)).toBe(1);
+    expect(setForBatch(247)).toBe(2);
+    expect(setForBatch(248)).toBe(3);
+    expect(setForBatch(249)).toBe(1);
+  });
+  it("B246 flips to flower on 12/9 and its moms supply B255", () => {
+    const b = batchInfo(246);
+    expect(b.vegFlip).toBe("2026-12-09");
+    expect(b.suppliesBatch).toBe(255);
+    expect(batchInfo(247).suppliesBatch).toBe(256);
+  });
+  it("observe-only batches supply nothing", () => {
+    expect(batchInfo(248, "observe").suppliesBatch).toBeNull();
+  });
+  it("transplant is day 25 counting Friday as day 1, cloning starts Wednesday", () => {
+    const b = batchInfo(246);
+    expect(b.cloneStart).toBe("2026-10-28");
+    expect(b.transplant).toBe("2026-11-23");
+    expect(batchForDate("2026-10-28")).toBe(246);
+    expect(batchForDate("2026-11-04")).toBe(247);
+  });
+});
+
+describe("mother projections", () => {
+  const timing = { cube_days: 42, pot_days: 21 };
+  it("pots up 42 days after selection and is cut down 3 weeks later", () => {
+    const p = projectMother(
+      { stage: "cube", clone_date: "2026-10-30", selected_date: "2026-11-23", potted_date: null, ended_date: null },
+      timing,
+      "2026-12-01",
+    );
+    expect(p.potUp).toBe("2027-01-04");
+    expect(p.cutDown).toBe("2027-01-25");
+    expect(p.ageDays).toBe(33);
+    expect(p.overdueForPot).toBe(false);
+  });
+  it("flags mothers still in cube past their pot-up date", () => {
+    const p = projectMother(
+      { stage: "cube", clone_date: null, selected_date: "2026-11-01", potted_date: null, ended_date: null },
+      timing,
+      "2026-12-20",
+    );
+    expect(p.overdueForPot).toBe(true);
+  });
+  it("judges readiness against the supplied batch's clone day", () => {
+    const p = projectMother(
+      { stage: "potted", clone_date: null, selected_date: null, potted_date: "2027-01-10", ended_date: null },
+      timing,
+    );
+    expect(readyForBatch(p, 257)).toBe("ready"); // clones 2027-01-13
+    expect(readyForBatch(p, 255)).toBe("late");
+  });
+  it("6 trays of 35 is a 210 clone quota", () => {
+    expect(quotaTarget(6, 35)).toBe(210);
+  });
+});
