@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { ArrowUpRight, LoaderCircle, Sprout } from "lucide-react";
 
 export function PageHeader({ title, sub, action }: { title: string; sub?: string; action?: ReactNode }) {
   return (
-    <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b pb-6">
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold md:text-3xl">{title}</h1>
-        {sub && <p className="mt-1 text-sm text-muted-foreground">{sub}</p>}
+        <h1 className="text-2xl font-extrabold leading-tight md:text-3xl">{title}</h1>
+        {sub && <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">{sub}</p>}
       </div>
       {action}
     </div>
@@ -15,17 +16,17 @@ export function PageHeader({ title, sub, action }: { title: string; sub?: string
 
 export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: string | undefined; tone?: "warn" | "ok" | undefined }) {
   return (
-    <div className="rounded-lg border bg-card p-4">
-      <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
-      <p className={cn("mt-1 font-mono text-2xl font-semibold", tone === "warn" && "text-destructive", tone === "ok" && "text-success")}>{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
+    <div className={cn("relative rounded-lg border bg-card p-4 shadow-soft md:p-5", tone === "warn" && "border-destructive/30", tone === "ok" && "border-success/30")}>
+      <div className="flex items-center justify-between gap-2"><p className="text-xs font-medium text-muted-foreground">{label}</p><ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 text-muted-foreground/50" /></div>
+      <p className={cn("mt-3 font-mono text-3xl font-semibold", tone === "warn" && "text-destructive", tone === "ok" && "text-success")}>{value}</p>
+      {hint && <p className="mt-2 text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }
 
 export function SetBadge({ set }: { set: number }) {
-  const tones = ["", "bg-chart-1 text-primary-foreground", "bg-chart-2 text-accent-foreground", "bg-chart-3 text-primary-foreground"];
-  return <span className={cn("inline-flex rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold", tones[set] ?? "bg-muted")}>SET {set}</span>;
+  const tones = ["", "bg-set-one text-set-one-foreground", "bg-set-two text-set-two-foreground", "bg-set-three text-set-three-foreground"];
+  return <span className={cn("inline-flex items-center gap-1.5 rounded px-2 py-1 font-mono text-[11px] font-semibold", tones[set] ?? "bg-muted")}><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />SET {set}</span>;
 }
 
 export function Pill({ children, tone }: { children: ReactNode; tone?: "warn" | "ok" | "danger" | "muted" }) {
@@ -39,9 +40,9 @@ export function Pill({ children, tone }: { children: ReactNode; tone?: "warn" | 
 }
 
 export function Loading() {
-  return <p className="py-10 text-center text-sm text-muted-foreground">Loading…</p>;
+  return <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground"><LoaderCircle className="h-4 w-4 animate-spin motion-reduce:animate-none" />Loading…</div>;
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">{children}</p>;
+  return <div className="grid justify-items-center gap-4 border-y border-dashed py-14 text-center"><Sprout className="h-9 w-9 text-primary/50" /><p className="max-w-sm text-sm leading-relaxed text-muted-foreground">{children}</p></div>;
 }
