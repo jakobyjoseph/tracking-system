@@ -1,8 +1,9 @@
 // Pure schedule math for the mother rotation. All dates are local "YYYY-MM-DD" strings.
 
 export const ANCHOR_BATCH = 246;
+export const ANCHOR_SET = 2;
 /** Day 1 (Friday) in the clone room for the anchor batch. */
-export const ANCHOR_DAY1 = "2026-10-30";
+export const ANCHOR_DAY1 = "2026-11-06";
 /** Mothers pulled from batch N supply clones for batch N + SUPPLY_OFFSET. */
 export const SUPPLY_OFFSET = 9;
 export const TRANSPLANT_DAY = 25;
@@ -44,7 +45,7 @@ export interface BatchInfo {
 
 export function setForBatch(n: number): 1 | 2 | 3 {
   const r = (((n - ANCHOR_BATCH) % 3) + 3) % 3;
-  return (r + 1) as 1 | 2 | 3;
+  return ((r + ANCHOR_SET - 1) % 3 + 1) as 1 | 2 | 3;
 }
 
 export function batchInfo(n: number, pullMode: PullMode = "supply"): BatchInfo {

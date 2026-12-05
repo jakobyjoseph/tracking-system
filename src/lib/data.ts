@@ -48,8 +48,10 @@ export function useWrite(table: TableName, op: Op, success?: string) {
       let res;
       if (op === "insert") res = await q.insert(vars.values as never);
       else if (op === "upsert") res = await q.upsert(vars.values as never, { onConflict: "number" });
-      else if (op === "update") res = await q.update(vars.values as never).eq("id", vars.id!);
-      else res = await q.delete().eq("id", vars.id!);
+      else {
+        if (!vars.id) throw new Error("Choose a record to update or delete.");
+        res = op === "update" ? await q.update(vars.values as never).eq("id", vars.id) : await q.delete().eq("id", vars.id);
+      }
       if (res.error) throw res.error;
     },
     onSuccess: () => {
@@ -57,6 +59,22 @@ export function useWrite(table: TableName, op: Op, success?: string) {
       if (success) toast.success(success);
     },
     onError: (e: Error) => toast.error(e.message || "Couldn't save"),
+  });
+}
+
+/** Reductions end chosen active mothers without deleting their cuts or health history. */
+export function useReduceBatchMothers() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ batch, ids, date }: { batch: number; ids: string[]; date: string }) => {
+      if (!ids.length) throw new Error("Select mothers to end.");
+      const { error } = await supabase.from("mothers")
+        .update({ stage: "ended", ended_date: date, end_reason: "Reduced batch mother count" })
+        .eq("source_batch", batch).neq("stage", "ended").in("id", ids);
+      if (error) throw error;
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["mothers"] }); toast.success("Mother count reduced; history kept"); },
+    onError: (e: Error) => toast.error(e.message || "Couldn't reduce mother count"),
   });
 }
 

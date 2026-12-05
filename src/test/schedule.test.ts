@@ -2,27 +2,35 @@ import { describe, expect, it } from "vitest";
 import { batchInfo, batchForDate, projectMother, quotaTarget, readyForBatch, setForBatch } from "@/lib/schedule";
 
 describe("batch rotation", () => {
-  it("rotates sets 1 → 2 → 3 starting at B246", () => {
-    expect(setForBatch(246)).toBe(1);
-    expect(setForBatch(247)).toBe(2);
-    expect(setForBatch(248)).toBe(3);
-    expect(setForBatch(249)).toBe(1);
+  it("rotates sets with B246 in Set 2 and B250 in Set 3", () => {
+    expect(setForBatch(246)).toBe(2);
+    expect(setForBatch(247)).toBe(3);
+    expect(setForBatch(248)).toBe(1);
+    expect(setForBatch(249)).toBe(2);
+    expect(setForBatch(250)).toBe(3);
   });
-  it("B246 flips to flower on 12/9 and its moms supply B255", () => {
+  it("keeps the nine-batch supply offset on the corrected dates", () => {
     const b = batchInfo(246);
-    expect(b.vegFlip).toBe("2026-12-09");
+    expect(b.vegFlip).toBe("2026-12-16");
     expect(b.suppliesBatch).toBe(255);
     expect(batchInfo(247).suppliesBatch).toBe(256);
+  });
+  it("B250 starts Wednesday December 2 with Friday December 4 as day 1", () => {
+    expect(batchInfo(250).cloneStart).toBe("2026-12-02");
+    expect(batchInfo(250).day1).toBe("2026-12-04");
+    expect(batchForDate("2026-12-02")).toBe(250);
+    expect(batchForDate("2026-12-08")).toBe(250);
+    expect(batchForDate("2026-12-09")).toBe(251);
   });
   it("observe-only batches supply nothing", () => {
     expect(batchInfo(248, "observe").suppliesBatch).toBeNull();
   });
   it("transplant is day 25 counting Friday as day 1, cloning starts Wednesday", () => {
     const b = batchInfo(246);
-    expect(b.cloneStart).toBe("2026-10-28");
-    expect(b.transplant).toBe("2026-11-23");
-    expect(batchForDate("2026-10-28")).toBe(246);
-    expect(batchForDate("2026-11-04")).toBe(247);
+    expect(b.cloneStart).toBe("2026-11-04");
+    expect(b.transplant).toBe("2026-11-30");
+    expect(batchForDate("2026-11-04")).toBe(246);
+    expect(batchForDate("2026-11-11")).toBe(247);
   });
 });
 
@@ -52,7 +60,7 @@ describe("mother projections", () => {
       { stage: "potted", clone_date: null, selected_date: null, potted_date: "2027-01-10", ended_date: null },
       timing,
     );
-    expect(readyForBatch(p, 257)).toBe("ready"); // clones 2027-01-13
+    expect(readyForBatch(p, 257)).toBe("ready"); // clones 2027-01-20
     expect(readyForBatch(p, 255)).toBe("late");
   });
   it("6 trays of 35 is a 210 clone quota", () => {
