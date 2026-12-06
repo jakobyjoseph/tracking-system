@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { Sprout, ArrowRight } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -71,16 +72,18 @@ function AuthPage() {
   }
 
   return (
-    <div className="grid min-h-screen place-items-center bg-background px-4">
-      <div className="w-full max-w-sm rounded-xl border bg-card p-6 shadow-sm">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">Mother Rotation</p>
-        <h1 className="mt-2 text-2xl font-bold">{mode === "in" ? "Sign in" : "Create your account"}</h1>
+    <div className="app-content grid min-h-screen place-items-center bg-background px-5 py-10">
+      <div className="w-full max-w-sm">
+        <div className="mb-7 flex items-center justify-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-lg bg-primary text-primary-foreground"><Sprout className="h-6 w-6" /></span><span className="font-display text-lg font-bold">Mother Rotation</span></div>
+        <div className="rounded-lg border border-t-4 border-t-primary bg-card p-6 shadow-raised sm:p-8">
+        <p className="font-mono text-[10px] text-muted-foreground">TEAM WORKSPACE</p>
+        <h1 className="mt-3 text-2xl font-extrabold">{mode === "in" ? "Sign in" : "Create your account"}</h1>
         {sent ? (
           <p className="mt-4 text-sm text-muted-foreground">Check your email to confirm your account, then come back and sign in.</p>
         ) : (
           <>
             <div className="mt-6 grid gap-2">
-              <Button type="button" variant="outline" className="border-[#747775] bg-white text-[#1F1F1F] hover:bg-white/90" onClick={() => social("google")}>
+              <Button type="button" variant="outline" onClick={() => social("google")}>
                 <GoogleG /> Continue with Google
               </Button>
               <Button type="button" variant="outline" onClick={() => social("lovable")}>
@@ -94,13 +97,14 @@ function AuthPage() {
               )}
               <div className="grid gap-1.5"><Label htmlFor="email">Email</Label><Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
               <div className="grid gap-1.5"><Label htmlFor="password">Password</Label><Input id="password" type="password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
-              <Button type="submit" disabled={busy}>{mode === "in" ? "Sign in" : "Create account"}</Button>
+              <Button type="submit" disabled={busy} className="mt-2">{mode === "in" ? "Sign in" : "Create account"}<ArrowRight /></Button>
             </form>
-            <button type="button" className="mt-4 text-sm text-primary underline-offset-4 hover:underline" onClick={() => setMode(mode === "in" ? "up" : "in")}>
+            <Button type="button" variant="link" className="mt-4 h-auto w-full whitespace-normal px-0 text-xs" onClick={() => setMode(mode === "in" ? "up" : "in")}>
               {mode === "in" ? "New here? Create an account" : "Already have an account? Sign in"}
-            </button>
+            </Button>
           </>
         )}
+        </div>
       </div>
     </div>
   );

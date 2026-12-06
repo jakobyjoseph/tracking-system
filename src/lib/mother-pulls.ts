@@ -1,4 +1,5 @@
 import type { BatchInfo } from "./schedule";
+import { DEFAULT_MOTHER_LOCATION } from "./location-rules";
 
 type PullStrain = { id: string; code: string };
 type ExistingMother = { label: string; strain_id: string; source_batch: number | null };
@@ -17,7 +18,7 @@ export function buildMotherPull(batch: BatchInfo, strains: PullStrain[], counts:
         suffix++;
       } while (labels.has(label));
       labels.add(label);
-      return { label, strain_id: strain.id, source_batch: batch.number, supplies_batch: batch.suppliesBatch, stage: "cube", location: "genetics", clone_date: batch.day1, selected_date: selectedDate };
+      return { label, strain_id: strain.id, source_batch: batch.number, supplies_batch: batch.suppliesBatch, stage: "cube", location: DEFAULT_MOTHER_LOCATION, clone_date: batch.day1, selected_date: selectedDate };
     });
   });
 }

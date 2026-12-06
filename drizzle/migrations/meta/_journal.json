@@ -8,6 +8,20 @@
       "when": 1796387614346,
       "tag": "0000_mother_tracker_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796517143171,
+      "tag": "0001_shared_custom_locations",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796517283398,
+      "tag": "0002_custom_locations_team_only_grants",
+      "breakpoints": true
     }
   ]
 }

@@ -199,5 +199,3 @@
   .app-content { animation: none; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; }
 }
-  }
-}

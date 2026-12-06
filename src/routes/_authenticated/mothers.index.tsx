@@ -4,9 +4,10 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader, Pill, Loading, Empty } from "@/components/app/ui-bits";
 import { MotherForm } from "@/components/app/MotherForm";
-import { LOCATIONS, locationLabel, stageLabel, useCutLogs, useMothers, useStrains } from "@/lib/data";
+import { stageLabel, useCutLogs, useLocations, useMothers, useStrains } from "@/lib/data";
 import { projectMother, readyForBatch } from "@/lib/schedule";
 import { shortDate } from "@/lib/format";
+import { LocationSelect } from "@/components/app/LocationSelect";
 
 export const Route = createFileRoute("/_authenticated/mothers/")({
   head: () => ({ meta: [{ title: "Mothers · Mother Rotation" }, { name: "description", content: "Every mother with age, stage, location and projections." }, { property: "og:title", content: "Mothers" }, { property: "og:description", content: "Every mother with age, stage and projections." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -17,6 +18,7 @@ function MothersPage() {
   const { data: mothers, isLoading } = useMothers();
   const { data: strains } = useStrains();
   const { data: cuts } = useCutLogs();
+  const { label: locationLabel } = useLocations();
   const [stage, setStage] = useState("active");
   const [loc, setLoc] = useState("all");
   const [strain, setStrain] = useState("all");
@@ -34,9 +36,7 @@ function MothersPage() {
         <select aria-label="Stage" className={sel} value={stage} onChange={(e) => setStage(e.target.value)}>
           <option value="active">Active</option><option value="cube">In cube</option><option value="potted">Potted</option><option value="ended">Ended</option><option value="all">All</option>
         </select>
-        <select aria-label="Location" className={sel} value={loc} onChange={(e) => setLoc(e.target.value)}>
-          <option value="all">All locations</option>{LOCATIONS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
-        </select>
+        <LocationSelect id="mother-location-filter" className={sel} value={loc} onChange={setLoc} filter />
         <select aria-label="Strain" className={sel} value={strain} onChange={(e) => setStrain(e.target.value)}>
           <option value="all">All strains</option>{strains?.map((s) => <option key={s.id} value={s.id}>{s.code}</option>)}
         </select>

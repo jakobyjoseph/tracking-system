@@ -33,3 +33,5 @@ use the editor.
 - Schedule math lives in src/lib/schedule.ts as pure functions with tests in src/test/schedule.test.ts; anchor B246 and the supply offset are constants there so changes update every projection.
 - Tracker pages sit under src/routes/_authenticated (ssr:false) and read Lovable Cloud tables from the browser via src/lib/data.ts hooks; RLS gives every signed-in team member full access (one shared workspace).
 - Batch mother controls use pure pull planning in src/lib/mother-pulls.ts and a dedicated dialog; reductions end explicitly selected mothers rather than deleting records so cuts and health history survive.
+- Location selectors use the shared custom_locations query and store custom values as custom:<uuid>; centralized location rules drive move choices so labels and filters stay consistent without rewriting existing records.
+- Location-only Move actions update only location; potting remains the explicit stage/date action with a destination choice, keeping projections unchanged.

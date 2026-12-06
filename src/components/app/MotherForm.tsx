@@ -4,8 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { LOCATIONS, STAGES, clean, useStrains, useWrite, type Mother } from "@/lib/data";
+import { STAGES, clean, useStrains, useWrite, type Mother } from "@/lib/data";
 import { batchInfo, SUPPLY_OFFSET, today } from "@/lib/schedule";
+import { DEFAULT_MOTHER_LOCATION } from "@/lib/location-rules";
+import { LocationSelect } from "./LocationSelect";
 
 const sel = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
 
@@ -20,7 +22,7 @@ export function MotherForm({ mother, trigger }: { mother?: Mother; trigger: Reac
     source_batch: mother?.source_batch?.toString() ?? "",
     supplies_batch: mother?.supplies_batch?.toString() ?? "",
     stage: mother?.stage ?? "cube",
-    location: mother?.location ?? "genetics",
+    location: mother?.location ?? DEFAULT_MOTHER_LOCATION,
     clone_date: mother?.clone_date ?? "",
     selected_date: mother?.selected_date ?? today(),
     potted_date: mother?.potted_date ?? "",
@@ -75,7 +77,7 @@ export function MotherForm({ mother, trigger }: { mother?: Mother; trigger: Reac
           <div className="grid gap-1.5"><Label htmlFor="m-stage">Stage</Label>
             <select id="m-stage" className={sel} value={f.stage} onChange={(e) => set("stage", e.target.value)}>{STAGES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select></div>
           <div className="grid gap-1.5"><Label htmlFor="m-loc">Location</Label>
-            <select id="m-loc" className={sel} value={f.location} onChange={(e) => set("location", e.target.value)}>{LOCATIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select></div>
+            <LocationSelect id="m-loc" className={sel} value={f.location} onChange={(value) => set("location", value)} /></div>
           <div className="grid gap-1.5"><Label htmlFor="m-clone">Clone day 1</Label><Input id="m-clone" type="date" value={f.clone_date} onChange={(e) => set("clone_date", e.target.value)} /></div>
           <div className="grid gap-1.5"><Label htmlFor="m-sel">Selected (into cube)</Label><Input id="m-sel" type="date" value={f.selected_date} onChange={(e) => set("selected_date", e.target.value)} /></div>
           <div className="grid gap-1.5"><Label htmlFor="m-pot">Potted up</Label><Input id="m-pot" type="date" value={f.potted_date} onChange={(e) => set("potted_date", e.target.value)} /></div>

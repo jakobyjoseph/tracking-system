@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Sprout, CalendarClock, Scissors, FlaskConical } from "lucide-react";
+import { Sprout, CalendarClock, Scissors, FlaskConical, ArrowUpRight, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -25,26 +25,29 @@ const features = [
 
 function Index() {
   return (
-    <div className="min-h-screen bg-sidebar text-sidebar-foreground">
-      <div className="mx-auto max-w-5xl px-6 py-16 md:py-24">
-        <p className="font-mono text-xs uppercase tracking-[0.25em] text-sidebar-primary">Clone dept · Mother program</p>
-        <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-[1.05] md:text-6xl">
-          Grow only the moms you need, right when you need them.
-        </h1>
-        <p className="mt-6 max-w-xl text-lg opacity-80">
-          A shared tracker for your mother rotation: what to pull, what to pot, what's ready to cut, and what each strain is telling you.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button asChild size="lg" className="bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90">
-            <Link to="/dashboard">Open the tracker</Link>
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="flex items-center justify-between border-b px-5 py-4 md:px-10">
+        <div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-lg bg-primary text-primary-foreground"><Sprout className="h-5 w-5" /></span><span className="font-display text-sm font-bold">Mother Rotation</span></div>
+        <span className="font-mono text-[10px] text-muted-foreground">CLONE DEPT</span>
+      </header>
+      <section className="relative isolate flex min-h-[440px] items-center overflow-hidden bg-sidebar text-cover-foreground md:min-h-[510px]">
+        <div className="mx-auto w-full max-w-6xl px-6 py-12 md:px-10 md:py-16">
+          <p className="flex items-center gap-2 font-mono text-xs text-sidebar-primary"><span className="h-1.5 w-1.5 rounded-full bg-current" />MOTHER PROGRAM</p>
+          <h1 className="mt-5 max-w-2xl text-4xl font-extrabold leading-tight md:text-6xl">Mother Rotation<br />Tracker</h1>
+          <p className="mt-5 max-w-md text-base leading-relaxed text-cover-foreground/85">Grow only the moms you need, right when you need them.</p>
+          <Button asChild size="lg" className="mt-7 bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90">
+            <Link to="/dashboard">Open the tracker<ArrowRight className="h-4 w-4" /></Link>
           </Button>
         </div>
-        <div className="mt-16 grid gap-4 sm:grid-cols-2">
+      </section>
+      <div className="mx-auto max-w-6xl px-6 py-8 md:px-10 md:py-10">
+        <div className="mb-5 flex items-center justify-between"><h2 className="text-lg font-bold">Your growing workspace</h2><Sprout className="h-5 w-5 text-primary" /></div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((f) => (
-            <div key={f.title} className="rounded-lg border border-sidebar-border bg-sidebar-accent p-5">
-              <f.icon className="h-5 w-5 text-sidebar-primary" />
-              <h2 className="mt-3 font-semibold">{f.title}</h2>
-              <p className="mt-1 text-sm opacity-75">{f.text}</p>
+            <div key={f.title} className="rounded-lg border bg-card p-5 shadow-soft">
+              <div className="flex items-center justify-between"><span className="grid h-10 w-10 place-items-center rounded-lg bg-secondary text-primary"><f.icon className="h-5 w-5" /></span><ArrowUpRight className="h-4 w-4 text-muted-foreground/50" /></div>
+              <h2 className="mt-5 text-sm font-bold">{f.title}</h2>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{f.text}</p>
             </div>
           ))}
         </div>

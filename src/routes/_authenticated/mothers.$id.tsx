@@ -6,9 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Stat, Pill, Loading, Empty } from "@/components/app/ui-bits";
 import { MotherForm } from "@/components/app/MotherForm";
-import { clean, locationLabel, stageLabel, useCutLogs, useMotherLogs, useMothers, useProfileName, useStrains, useWrite } from "@/lib/data";
+import { clean, stageLabel, useCutLogs, useLocations, useMotherLogs, useMothers, useProfileName, useStrains, useWrite } from "@/lib/data";
 import { batchInfo, projectMother, readyForBatch, today } from "@/lib/schedule";
 import { longDate, shortDate } from "@/lib/format";
+import { MotherLocationActions } from "@/components/app/MotherLocationActions";
 
 export const Route = createFileRoute("/_authenticated/mothers/$id")({
   head: () => ({ meta: [{ title: "Mother · Mother Rotation" }, { name: "description", content: "Mother details, cuts and health log." }, { property: "og:title", content: "Mother details" }, { property: "og:description", content: "Mother details, cuts and health log." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -23,6 +24,7 @@ function MotherPage() {
   const { data: cuts } = useCutLogs();
   const { data: logs } = useMotherLogs();
   const who = useProfileName();
+  const { label: locationLabel } = useLocations();
   const update = useWrite("mothers", "update");
   const del = useWrite("mothers", "delete", "Mother deleted");
   const addCut = useWrite("cut_logs", "insert", "Cuts logged");
@@ -68,7 +70,7 @@ function MotherPage() {
       )}
 
       <div className="flex flex-wrap gap-2">
-        {m.stage === "cube" && <Button size="sm" onClick={() => update.mutate({ id: m.id, values: { stage: "potted", potted_date: today(), location: "mom_room" } })}>Mark potted today</Button>}
+        <MotherLocationActions mother={m} />
         {m.stage !== "ended" && <Button size="sm" variant="outline" onClick={() => update.mutate({ id: m.id, values: { stage: "ended", ended_date: today(), end_reason: "Cut down" } })}>Mark cut down today</Button>}
         <Button size="sm" variant="ghost" className="text-destructive" onClick={async () => { if (confirm("Delete this mother and her logs?")) { await del.mutateAsync({ id: m.id }); navigate({ to: "/mothers" }); } }}>Delete</Button>
       </div>

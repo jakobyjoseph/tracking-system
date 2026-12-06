@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { toast } from "sonner";
+import { orderedLocations, resolvedLocationLabel } from "./location-rules";
 
 type T = Database["public"]["Tables"];
 export type Strain = T["strains"]["Row"];
@@ -12,7 +13,8 @@ export type MotherLog = T["mother_logs"]["Row"];
 export type EnvReading = T["env_readings"]["Row"];
 export type StrainNote = T["strain_notes"]["Row"];
 export type Profile = T["profiles"]["Row"];
-export type TableName = "strains" | "batches" | "mothers" | "cut_logs" | "mother_logs" | "env_readings" | "strain_notes";
+export type CustomLocation = T["custom_locations"]["Row"];
+export type TableName = "strains" | "batches" | "mothers" | "cut_logs" | "mother_logs" | "env_readings" | "strain_notes" | "custom_locations";
 
 function useTable<R>(table: TableName | "profiles", order: string, ascending = true) {
   return useQuery({
@@ -33,6 +35,29 @@ export const useMotherLogs = () => useTable<MotherLog>("mother_logs", "log_date"
 export const useEnvReadings = () => useTable<EnvReading>("env_readings", "reading_date", false);
 export const useStrainNotes = () => useTable<StrainNote>("strain_notes", "note_date", false);
 export const useProfiles = () => useTable<Profile>("profiles", "created_at");
+export const useCustomLocations = () => useTable<CustomLocation>("custom_locations", "name");
+
+export function useLocations() {
+  const query = useCustomLocations();
+  const custom = query.data ?? [];
+  return { ...query, options: orderedLocations(LOCATIONS, custom), label: (value: string) => locationLabel(value, custom) };
+}
+
+export function useAddLocation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (name: string) => {
+      const trimmed = name.trim();
+      if (!trimmed || trimmed.length > 80) throw new Error("Enter a location name between 1 and 80 characters.");
+      if (LOCATIONS.some((l) => l.label.toLowerCase() === trimmed.toLowerCase())) throw new Error("That location already exists.");
+      const { data, error } = await supabase.from("custom_locations").insert({ name: trimmed }).select().single();
+      if (error) throw new Error(error.code === "23505" ? "That location already exists." : error.message);
+      return data;
+    },
+    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ["custom_locations"] }); toast.success("Location added for the team"); },
+    onError: (e: Error) => toast.error(e.message || "Couldn't add location"),
+  });
+}
 
 export function useProfileName() {
   const { data } = useProfiles();
@@ -84,14 +109,16 @@ export const STAGES = [
   { value: "ended", label: "Cut down / killed" },
 ] as const;
 export const LOCATIONS = [
+  { value: "clone_room", label: "Clone Room" },
+  { value: "veg", label: "Veg Room" },
+  { value: "table_6", label: "Table 6" },
+  { value: "vrms", label: "VRMS" },
   { value: "genetics", label: "Genetics" },
-  { value: "veg", label: "Veg room" },
-  { value: "mom_room", label: "Mom storage" },
-  { value: "clone_room", label: "Clone room" },
+  { value: "mom_room", label: "Mom Room" },
   { value: "other", label: "Other" },
 ] as const;
 export const stageLabel = (v: string) => STAGES.find((s) => s.value === v)?.label ?? v;
-export const locationLabel = (v: string) => LOCATIONS.find((s) => s.value === v)?.label ?? v;
+export const locationLabel = (v: string, custom: readonly Pick<CustomLocation, "id" | "name">[] = []) => resolvedLocationLabel(v, LOCATIONS, custom);
 
 /** Empty strings become null, numeric strings stay as given for numeric columns. */
 export function clean(values: Record<string, unknown>) {
