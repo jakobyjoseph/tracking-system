@@ -11,3 +11,10 @@
 - [x] 5. Update dashboard location counts and the mother location filter.
 
 Validation: app diagnostics are clear; 24 unit checks passed, including new location-rule coverage. Existing tests were not edited. No browser tests were run, as requested.
+
+# Part 3: Mother defaults and bulk actions
+- [x] 1. Default newly pulled and manually added mothers to Veg Room.
+- [x] 2. Start pulled mothers' cube clocks on their batch transplant date and update the two named test files.
+- [x] 3. Add selectable mother cards with batched location and status actions.
+
+Validation: app diagnostics are clear and all 24 unit tests passed. No browser tests were run, as requested.

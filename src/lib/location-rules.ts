@@ -1,4 +1,4 @@
-export const DEFAULT_MOTHER_LOCATION = "clone_room";
+export const DEFAULT_MOTHER_LOCATION = "veg";
 export const POTTED_LOCATIONS = ["mom_room", "vrms"] as const;
 
 const NEXT_LOCATIONS: Record<string, readonly string[]> = {

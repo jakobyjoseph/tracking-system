@@ -24,9 +24,10 @@ describe("mother location rules", () => {
     expect(locationLabel("custom:room-1", custom)).toBe("Quarantine");
     expect(locationLabel("veg", custom)).toBe("Veg Room");
   });
-  it("defaults new mothers and new pulls to Clone Room", () => {
-    expect(DEFAULT_MOTHER_LOCATION).toBe("clone_room");
-    expect(buildMotherPull(batchInfo(250), [{ id: "jj", code: "JJ" }], { jj: 1 }, [], "2026-12-06")[0]?.location).toBe("clone_room");
+  it("defaults new mothers and new pulls to Veg Room and starts pulls at transplant", () => {
+    const batch = batchInfo(250);
+    expect(DEFAULT_MOTHER_LOCATION).toBe("veg");
+    expect(buildMotherPull(batch, [{ id: "jj", code: "JJ" }], { jj: 1 }, [], batch.transplant)[0]).toMatchObject({ location: "veg", selected_date: batch.transplant });
   });
   it("offers only Veg Room from Clone Room", () => { expect(nextLocations("clone_room")).toEqual(["veg"]); });
   it("offers Table 6 or Genetics from Veg Room", () => { expect(nextLocations("veg")).toEqual(["table_6", "genetics"]); });

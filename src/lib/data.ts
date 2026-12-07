@@ -64,16 +64,20 @@ export function useProfileName() {
   return (id: string | null) => data?.find((p) => p.id === id)?.display_name ?? "—";
 }
 
-type Op = "insert" | "update" | "delete" | "upsert";
+type Op = "insert" | "update" | "delete" | "upsert" | "bulkUpdate";
+type WriteValues = Record<string, unknown> | Record<string, unknown>[];
 export function useWrite(table: TableName, op: Op, success?: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (vars: { id?: string; values?: Record<string, unknown> }) => {
+    mutationFn: async (vars: { id?: string; values?: WriteValues }) => {
       const q = supabase.from(table);
       let res;
       if (op === "insert") res = await q.insert(vars.values as never);
       else if (op === "upsert") res = await q.upsert(vars.values as never, { onConflict: "number" });
-      else {
+      else if (op === "bulkUpdate") {
+        if (!Array.isArray(vars.values) || !vars.values.length) throw new Error("Choose records to update.");
+        res = await q.upsert(vars.values as never, { onConflict: "id" });
+      } else {
         if (!vars.id) throw new Error("Choose a record to update or delete.");
         res = op === "update" ? await q.update(vars.values as never).eq("id", vars.id) : await q.delete().eq("id", vars.id);
       }

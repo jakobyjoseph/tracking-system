@@ -36,7 +36,7 @@ export function BatchMothersDialog({ batch, strains, mothers, loading }: { batch
     if (!valid || total <= 0 || batch.pullMode === "none") return;
     try {
       const fresh = Object.fromEntries(strains.map((s) => [s.id, Number(quantity(s.id))]));
-      const values = buildMotherPull(batch, strains, fresh, mothers, today());
+      const values = buildMotherPull(batch, strains, fresh, mothers, batch.transplant);
       await insert.mutateAsync({ values: values as unknown as Record<string, unknown> });
       setCounts(Object.fromEntries(strains.map((s) => [s.id, "0"])));
     } catch (error) {
