@@ -12,6 +12,8 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
 });
 
+const cardLink = "block rounded-lg ring-offset-background transition hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:opacity-80 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transform-none";
+
 function Dashboard() {
   const { data: mothers, isLoading } = useMothers();
   const { data: strains } = useStrains();
@@ -41,12 +43,12 @@ function Dashboard() {
     <div className="app-content grid gap-6">
       <PageHeader title={`This week: B${cur.number}`} sub={`Set ${cur.set} · clone ${shortDate(cur.cloneStart)} · day 1 ${shortDate(cur.day1)}`} />
       <div className="grid grid-cols-2 gap-3">
-        <Stat label="Pot spots" value={`${potted}/${POT_SPOTS}`} />
+        <Link to="/mothers" search={{ stage: "potted" }} className={cardLink}><Stat label="Pot spots" value={`${potted}/${POT_SPOTS}`} /></Link>
         <Stat label="Overdue" value={tasks.filter((x) => x.warn).length} tone={tasks.some((x) => x.warn) ? "warn" : "ok"} />
       </div>
       <section>
         <h2 className="mb-4 flex items-center gap-2 text-base font-bold"><Sprout className="h-5 w-5 text-primary" />Mothers by location</h2>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{locations.filter((location) => location.value !== "clone_room").map((location) => <Stat key={location.value} label={location.label} value={count(location.value)} />)}</div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{locations.filter((location) => location.value !== "clone_room").map((location) => <Link key={location.value} to="/mothers" search={{ location: location.value }} className={cardLink}><Stat label={location.label} value={count(location.value)} /></Link>)}</div>
       </section>
       <section className="border-t pt-6">
         <div className="flex items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-base font-bold"><CalendarDays className="h-5 w-5 text-primary" />Due in the next 7 days</h2><span className="font-mono text-xs text-muted-foreground">{tasks.length} due</span></div>

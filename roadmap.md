@@ -18,3 +18,7 @@ Validation: app diagnostics are clear; 24 unit checks passed, including new loca
 - [x] 3. Add selectable mother cards with batched location and status actions.
 
 Validation: app diagnostics are clear and all 24 unit tests passed. No browser tests were run, as requested.
+
+# Part 4: Clickable Today cards
+- [x] 1. Link each "Mothers by location" card and the "Pot spots" card on Today to the filtered Mothers tab.
+- [x] 2. Mothers tab reads optional location and stage from the link and starts its filters from them.

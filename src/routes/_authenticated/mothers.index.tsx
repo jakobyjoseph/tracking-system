@@ -16,8 +16,18 @@ import { shortDate } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/mothers/")({
   head: () => ({ meta: [{ title: "Mothers · Mother Rotation" }, { name: "description", content: "Every mother with age, stage, location and projections." }, { property: "og:title", content: "Mothers" }, { property: "og:description", content: "Every mother with age, stage and projections." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  validateSearch: (search: Record<string, unknown>): MothersSearch => {
+    const out: MothersSearch = {};
+    const location = search["location"], stage = search["stage"];
+    if (typeof location === "string" && location) out.location = location;
+    if (typeof stage === "string" && stage) out.stage = stage;
+    return out;
+  },
   component: MothersPage,
 });
+
+type MothersSearch = { location?: string; stage?: string };
+const STAGE_FILTERS = ["active", "cube", "potted", "ended", "all"];
 
 type BulkStage = (typeof STAGES)[number]["value"];
 
@@ -27,8 +37,9 @@ function MothersPage() {
   const { data: cuts } = useCutLogs();
   const { label: locationLabel } = useLocations();
   const bulkUpdate = useWrite("mothers", "bulkUpdate");
-  const [stage, setStage] = useState("active");
-  const [loc, setLoc] = useState("all");
+  const search = Route.useSearch();
+  const [stage, setStage] = useState(search.stage && STAGE_FILTERS.includes(search.stage) ? search.stage : "active");
+  const [loc, setLoc] = useState(search.location ?? "all");
   const [strain, setStrain] = useState("all");
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
