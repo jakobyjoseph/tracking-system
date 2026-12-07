@@ -46,7 +46,7 @@ function Dashboard() {
       </div>
       <section>
         <h2 className="mb-4 flex items-center gap-2 text-base font-bold"><Sprout className="h-5 w-5 text-primary" />Mothers by location</h2>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{locations.map((location) => <Stat key={location.value} label={location.label} value={count(location.value)} />)}</div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{locations.filter((location) => location.value !== "clone_room").map((location) => <Stat key={location.value} label={location.label} value={count(location.value)} />)}</div>
       </section>
       <section className="border-t pt-6">
         <div className="flex items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-base font-bold"><CalendarDays className="h-5 w-5 text-primary" />Due in the next 7 days</h2><span className="font-mono text-xs text-muted-foreground">{tasks.length} due</span></div>
