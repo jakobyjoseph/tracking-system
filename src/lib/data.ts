@@ -76,7 +76,12 @@ export function useWrite(table: TableName, op: Op, success?: string) {
       else if (op === "upsert") res = await q.upsert(vars.values as never, { onConflict: "number" });
       else if (op === "bulkUpdate") {
         if (!Array.isArray(vars.values) || !vars.values.length) throw new Error("Choose records to update.");
-        res = await q.upsert(vars.values as never, { onConflict: "id" });
+        const results = await Promise.all(vars.values.map(({ id, ...values }) =>
+          supabase.from(table).update(values as never).eq("id", id as string),
+        ));
+        const firstError = results.find((r) => r.error)?.error;
+        if (firstError) throw firstError;
+        return;
       } else {
         if (!vars.id) throw new Error("Choose a record to update or delete.");
         res = op === "update" ? await q.update(vars.values as never).eq("id", vars.id) : await q.delete().eq("id", vars.id);
