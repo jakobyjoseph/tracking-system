@@ -22,3 +22,8 @@ Validation: app diagnostics are clear and all 24 unit tests passed. No browser t
 # Part 4: Clickable Today cards
 - [x] 1. Link each "Mothers by location" card and the "Pot spots" card on Today to the filtered Mothers tab.
 - [x] 2. Mothers tab reads optional location and stage from the link and starts its filters from them.
+
+# Part 5: Sunday rollover and Mothers tab
+- [x] 1. Batch rolls over on the Sunday before its clone Wednesday (Today header, Batches pill/ring/subtitle, test).
+- [x] 2. Mothers tab: phase-aware number (clone day N/25, then days in cube).
+- [x] 3. Mothers tab: "Sort by" select next to the filters.

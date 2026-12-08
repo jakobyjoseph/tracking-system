@@ -5,7 +5,7 @@ import { BatchMothersDialog } from "@/components/app/BatchMothersDialog";
 import { PageHeader, SetBadge, Pill, Loading } from "@/components/app/ui-bits";
 import { useBatches, useMothers, useStrains, useWrite } from "@/lib/data";
 import { batchWithMode } from "@/lib/batches";
-import { batchForDate, SUPPLY_OFFSET, today, type PullMode } from "@/lib/schedule";
+import { activeCloneBatch, SUPPLY_OFFSET, today, type PullMode } from "@/lib/schedule";
 import { shortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -22,7 +22,7 @@ function BatchesPage() {
   const { data: strains, isLoading: strainsLoading, isError: strainsError } = useStrains();
   const { data: mothers, isLoading: mothersLoading, isError: mothersError } = useMothers();
   const upsert = useWrite("batches", "upsert", "Batch updated");
-  const current = batchForDate(today());
+  const current = activeCloneBatch(today());
   const [from, setFrom] = useState(current - 3);
   const rows = Array.from({ length: 14 }, (_, i) => batchWithMode(from + i, overrides));
 

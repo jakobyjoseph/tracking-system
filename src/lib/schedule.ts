@@ -69,6 +69,14 @@ export function batchForDate(date: string): number {
   return ANCHOR_BATCH + Math.floor(diffDays(date, start) / 7);
 }
 
+/**
+ * Batch the team is working on. A batch becomes "this week" on the Sunday
+ * before its clone Wednesday, so look 3 days ahead of the given date.
+ */
+export function activeCloneBatch(date: string = today()): number {
+  return batchForDate(addDays(date, 3));
+}
+
 export interface StrainTiming {
   cube_days: number;
   pot_days: number;

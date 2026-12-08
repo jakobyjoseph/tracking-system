@@ -11,7 +11,7 @@ import { MotherForm } from "@/components/app/MotherForm";
 import { LocationSelect } from "@/components/app/LocationSelect";
 import { STAGES, stageLabel, useCutLogs, useLocations, useMothers, useStrains, useWrite } from "@/lib/data";
 import { POTTED_LOCATIONS } from "@/lib/location-rules";
-import { projectMother, readyForBatch, today } from "@/lib/schedule";
+import { diffDays, projectMother, readyForBatch, today, TRANSPLANT_DAY } from "@/lib/schedule";
 import { shortDate } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/mothers/")({
@@ -28,6 +28,14 @@ export const Route = createFileRoute("/_authenticated/mothers/")({
 
 type MothersSearch = { location?: string; stage?: string };
 const STAGE_FILTERS = ["active", "cube", "potted", "ended", "all"];
+type SortBy = "newest" | "strain" | "batch" | "age";
+/** Ascending compare that always puts missing values last. */
+function nullsLast(a: number | null | undefined, b: number | null | undefined): number {
+  if (a == null && b == null) return 0;
+  if (a == null) return 1;
+  if (b == null) return -1;
+  return a - b;
+}
 
 type BulkStage = (typeof STAGES)[number]["value"];
 
@@ -41,6 +49,7 @@ function MothersPage() {
   const [stage, setStage] = useState(search.stage && STAGE_FILTERS.includes(search.stage) ? search.stage : "active");
   const [loc, setLoc] = useState(search.location ?? "all");
   const [strain, setStrain] = useState("all");
+  const [sortBy, setSortBy] = useState<SortBy>("newest");
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [dialog, setDialog] = useState<"location" | "status" | null>(null);
@@ -49,9 +58,21 @@ function MothersPage() {
   const [potLocation, setPotLocation] = useState("");
 
   if (isLoading) return <Loading />;
-  const list = (mothers ?? []).filter((m) =>
+  const now = today();
+  const filtered = (mothers ?? []).filter((m) =>
     (stage === "all" || (stage === "active" ? m.stage !== "ended" : m.stage === stage)) &&
-    (loc === "all" || m.location === loc) && (strain === "all" || m.strain_id === strain));
+    (loc === "all" || m.location === loc) && (strain === "all" || m.strain_id === strain))
+    .map((m) => {
+      const s = strains?.find((x) => x.id === m.strain_id);
+      return { m, s, p: s ? projectMother(m, s, now) : null };
+    });
+  const code = (r: (typeof filtered)[number]) => r.s?.code ?? "";
+  const byLabel = (a: (typeof filtered)[number], b: (typeof filtered)[number]) => a.m.label.localeCompare(b.m.label, undefined, { numeric: true });
+  const rows = sortBy === "newest" ? filtered : [...filtered].sort((a, b) =>
+    sortBy === "strain" ? code(a).localeCompare(code(b)) || nullsLast(a.m.source_batch, b.m.source_batch) || byLabel(a, b)
+    : sortBy === "batch" ? nullsLast(a.m.source_batch, b.m.source_batch) || code(a).localeCompare(code(b)) || byLabel(a, b)
+    : nullsLast(a.p?.ageDays == null ? null : -a.p.ageDays, b.p?.ageDays == null ? null : -b.p.ageDays) || byLabel(a, b));
+  const list = rows.map((r) => r.m);
   const selectedMothers = (mothers ?? []).filter((m) => selected.includes(m.id));
   const allShownSelected = list.length > 0 && list.every((m) => selected.includes(m.id));
   const sel = "h-9 rounded-md border bg-card px-2 text-sm";
@@ -127,6 +148,9 @@ function MothersPage() {
         <select aria-label="Strain" className={sel} value={strain} onChange={(e) => setStrain(e.target.value)}>
           <option value="all">All strains</option>{strains?.map((s) => <option key={s.id} value={s.id}>{s.code}</option>)}
         </select>
+        <select aria-label="Sort by" className={sel} value={sortBy} onChange={(e) => setSortBy(e.target.value as SortBy)}>
+          <option value="newest">Newest added</option><option value="strain">Strain A–Z</option><option value="batch">Batch #</option><option value="age">Days old</option>
+        </select>
       </div>
       {selectMode && (
         <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3">
@@ -136,9 +160,8 @@ function MothersPage() {
       )}
       {list.length === 0 ? <Empty>No mothers yet. Pull moms from a batch on the Batches page, or add one here.</Empty> : (
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((m) => {
-            const s = strains?.find((x) => x.id === m.strain_id);
-            const p = s ? projectMother(m, s) : null;
+          {rows.map(({ m, s, p }) => {
+            const inClone = !!m.clone_date && !!m.selected_date && now < m.selected_date;
             const total = cuts?.filter((c) => c.mother_id === m.id).reduce((a, c) => a + c.cuts, 0) ?? 0;
             const ready = p && m.supplies_batch && m.stage !== "ended" ? readyForBatch(p, m.supplies_batch) : null;
             const content = (
@@ -148,7 +171,13 @@ function MothersPage() {
                     {selectMode && <Checkbox aria-label={`Select ${m.label}`} checked={selected.includes(m.id)} onClick={(e) => e.stopPropagation()} onCheckedChange={() => toggleSelected(m.id)} />}
                     <div className="min-w-0"><p className="truncate font-mono font-semibold">{m.label}</p><p className="text-xs text-muted-foreground">{s?.code} · {stageLabel(m.stage)} · {locationLabel(m.location)}</p></div>
                   </div>
-                  <p className="font-mono text-xl font-semibold text-primary">{p?.ageDays ?? "—"}<span className="text-xs text-muted-foreground">d</span></p>
+                  {inClone && m.clone_date ? (
+                    <p className="text-right font-mono text-xl font-semibold text-primary">{diffDays(now, m.clone_date) + 1}/{TRANSPLANT_DAY}<span className="block font-sans text-xs font-normal text-muted-foreground">clone day</span></p>
+                  ) : m.selected_date ? (
+                    <p className="text-right font-mono text-xl font-semibold text-primary">{p?.daysInCube ?? "—"}<span className="text-xs text-muted-foreground">d</span><span className="block font-sans text-xs font-normal text-muted-foreground">in cube</span></p>
+                  ) : (
+                    <p className="font-mono text-xl font-semibold text-primary">{p?.ageDays ?? "—"}<span className="text-xs text-muted-foreground">d</span></p>
+                  )}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {m.stage === "cube" && <Pill tone={p?.overdueForPot ? "danger" : "muted"}>Pot up {shortDate(p?.potUp)}</Pill>}

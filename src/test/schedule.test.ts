@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { batchInfo, batchForDate, projectMother, quotaTarget, readyForBatch, setForBatch } from "@/lib/schedule";
+import { activeCloneBatch, batchInfo, batchForDate, projectMother, quotaTarget, readyForBatch, setForBatch } from "@/lib/schedule";
 
 describe("batch rotation", () => {
   it("rotates sets with B246 in Set 2 and B250 in Set 3", () => {
@@ -31,6 +31,12 @@ describe("batch rotation", () => {
     expect(b.transplant).toBe("2026-11-30");
     expect(batchForDate("2026-11-04")).toBe(246);
     expect(batchForDate("2026-11-11")).toBe(247);
+  });
+  it("rolls over to the next batch on the Sunday before its clone Wednesday", () => {
+    expect(activeCloneBatch("2026-12-05")).toBe(250);
+    expect(activeCloneBatch("2026-12-06")).toBe(251);
+    expect(activeCloneBatch("2026-12-12")).toBe(251);
+    expect(activeCloneBatch("2026-12-13")).toBe(252);
   });
 });
 

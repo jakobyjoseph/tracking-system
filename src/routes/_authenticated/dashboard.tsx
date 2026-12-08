@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader, Stat, Pill, Loading } from "@/components/app/ui-bits";
 import { useBatches, useLocations, useMothers, useStrains } from "@/lib/data";
 import { batchWithMode } from "@/lib/batches";
-import { batchForDate, projectMother, today, addDays, POT_SPOTS } from "@/lib/schedule";
+import { activeCloneBatch, projectMother, today, addDays, POT_SPOTS } from "@/lib/schedule";
 import { shortDate } from "@/lib/format";
 import { CalendarDays, ArrowRight, Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,7 @@ function Dashboard() {
   const { options: locations } = useLocations();
   if (isLoading) return <Loading />;
   const t = today(), end = addDays(t, 7);
-  const cur = batchWithMode(batchForDate(t), overrides);
+  const cur = batchWithMode(activeCloneBatch(t), overrides);
   const active = (mothers ?? []).filter((m) => m.stage !== "ended");
   const tasks: { date: string; text: string; warn?: boolean }[] = [];
   for (let n = cur.number - 7; n <= cur.number + 1; n++) {
