@@ -36,7 +36,7 @@ function AppLayout() {
       <aside className="hidden bg-sidebar text-sidebar-foreground md:flex md:flex-col md:sticky md:top-0 md:h-screen">
         <div className="px-5 py-6">
           <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-sidebar-primary">Clone dept</p>
-          <p className="font-display text-lg font-bold">Mother Rotation</p>
+          <p className="mt-1 font-display text-sm font-medium uppercase tracking-[0.2em]">Mother Rotation</p>
         </div>
         <nav className="grid gap-1 px-3">
           {nav.map((n) => (
@@ -51,13 +51,13 @@ function AppLayout() {
         </div>
       </aside>
       <div className="min-w-0 pb-20 md:pb-0">
-        <header className="flex items-center justify-between bg-sidebar px-4 py-3 text-sidebar-foreground md:hidden">
-          <p className="font-display font-bold">Mother Rotation</p>
+        <header className="flex items-center justify-between border-b border-sidebar-border bg-sidebar px-4 py-3 text-sidebar-foreground md:hidden">
+          <p className="font-display text-sm font-medium uppercase tracking-[0.2em]">Mother Rotation</p>
           <button onClick={signOut} aria-label="Sign out"><LogOut className="h-4 w-4" /></button>
         </header>
         <main className="mx-auto max-w-6xl p-4 md:p-8"><Outlet /></main>
       </div>
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-card md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-sidebar-border bg-sidebar md:hidden">
         {nav.map((n) => (
           <Link key={n.to} to={n.to} className="flex flex-col items-center gap-0.5 py-2 text-[11px] text-muted-foreground" activeProps={{ className: "text-primary font-semibold" }}>
             <n.icon className="h-5 w-5" /> {n.label}
