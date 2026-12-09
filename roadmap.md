@@ -32,3 +32,8 @@ Validation: app diagnostics are clear and all 24 unit tests passed. No browser t
 - [x] 1. batchPhase helper in schedule.ts with B246 tests.
 - [x] 2. Batch cards: phase badge, "Unusable · in flower" dimming, stronger this-week highlight.
 - [x] 3. Batch cards: "N moms pulled" banner replacing the small pill.
+
+# Part 7: Badges and search
+- [x] 1. Current batch card shows only one "CLONING THIS WEEK" badge.
+- [x] 2. Clone badge reads "Clone · day N".
+- [x] 3. Search bars on Mothers and Batches pages.

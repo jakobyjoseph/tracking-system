@@ -2,10 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { BatchMothersDialog } from "@/components/app/BatchMothersDialog";
-import { PageHeader, SetBadge, Pill, Loading } from "@/components/app/ui-bits";
+import { PageHeader, SetBadge, Loading, Empty } from "@/components/app/ui-bits";
+import { SearchInput } from "@/components/app/SearchInput";
 import { useBatches, useMothers, useStrains, useWrite } from "@/lib/data";
 import { batchWithMode } from "@/lib/batches";
-import { activeCloneBatch, batchPhase, SUPPLY_OFFSET, today, TRANSPLANT_DAY, type BatchPhase, type PullMode } from "@/lib/schedule";
+import { activeCloneBatch, batchPhase, SUPPLY_OFFSET, today, type BatchPhase, type PullMode } from "@/lib/schedule";
 import { shortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight, Sprout } from "lucide-react";
@@ -25,7 +26,7 @@ const phaseTone: Record<BatchPhase["phase"], string> = {
 };
 
 function phaseLabel(p: BatchPhase): string {
-  if (p.phase === "clone") return p.day === null ? "Clone" : `Clone · day ${p.day}/${TRANSPLANT_DAY}`;
+  if (p.phase === "clone") return p.day === null ? "Clone" : `Clone · day ${p.day}`;
   if (p.phase === "veg") return `Veg · day ${p.day}`;
   return p.phase === "flower" ? "Flower" : "Upcoming";
 }
@@ -38,13 +39,23 @@ function BatchesPage() {
   const on = today();
   const current = activeCloneBatch(on);
   const [from, setFrom] = useState(current - 3);
-  const rows = Array.from({ length: 14 }, (_, i) => batchWithMode(from + i, overrides));
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const rows = q
+    ? Array.from({ length: 51 }, (_, i) => batchWithMode(current - 20 + i, overrides)).filter((b) => [
+        `b${b.number}`, `set ${b.set}`, batchPhase(b, on).phase,
+        ...(strains ?? []).filter((s) => s.set_number === b.set).map((s) => s.code),
+        ...(mothers ?? []).filter((m) => m.source_batch === b.number).map((m) => m.label),
+      ].some((text) => text.toLowerCase().includes(q)))
+    : Array.from({ length: 14 }, (_, i) => batchWithMode(from + i, overrides));
 
   if (isLoading) return <Loading />;
   return (
     <div className="app-content">
       <PageHeader title="Batch schedule" sub={`This week is B${current}. Moms pulled from a batch supply the batch ${SUPPLY_OFFSET} weeks later.`}
-        action={<div className="flex gap-2"><Button variant="outline" size="sm" onClick={() => setFrom(from - 7)}><ChevronLeft />Earlier</Button><Button variant="outline" size="sm" onClick={() => setFrom(from + 7)}>Later<ChevronRight /></Button></div>} />
+        action={q ? undefined : <div className="flex gap-2"><Button variant="outline" size="sm" onClick={() => setFrom(from - 7)}><ChevronLeft />Earlier</Button><Button variant="outline" size="sm" onClick={() => setFrom(from + 7)}>Later<ChevronRight /></Button></div>} />
+      <SearchInput value={query} onChange={setQuery} placeholder="Search batches" />
+      {q && rows.length === 0 && <Empty>No batches match</Empty>}
       <div className="grid gap-3">
         {rows.map((b) => {
           const pulled = mothers?.filter((m) => m.source_batch === b.number && m.stage !== "ended").length ?? 0;
@@ -66,10 +77,9 @@ function BatchesPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-lg font-semibold">B{b.number}</span>
                     <SetBadge set={b.set} />
-                    <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium", phaseTone[phase.phase])}>{phaseLabel(phase)}</span>
+                    {!isCurrent && <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium", phaseTone[phase.phase])}>{phaseLabel(phase)}</span>}
                     {inFlower && <span className="inline-flex items-center rounded-full border border-dashed border-muted-foreground/50 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">Unusable · in flower</span>}
-                    {isCurrent && <span className="inline-flex items-center rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold tracking-[0.12em] text-primary-foreground">THIS WEEK</span>}
-                    {isCurrent && <Pill tone="ok">Cloning this week</Pill>}
+                    {isCurrent && <span className="inline-flex items-center rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold tracking-[0.12em] text-primary-foreground">CLONING THIS WEEK</span>}
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{setStrains}</p>
                 </div>

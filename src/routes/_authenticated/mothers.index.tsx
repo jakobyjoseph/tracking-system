@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { PageHeader, Pill, Loading, Empty } from "@/components/app/ui-bits";
 import { MotherForm } from "@/components/app/MotherForm";
 import { LocationSelect } from "@/components/app/LocationSelect";
+import { SearchInput } from "@/components/app/SearchInput";
 import { STAGES, stageLabel, useCutLogs, useLocations, useMothers, useStrains, useWrite } from "@/lib/data";
 import { POTTED_LOCATIONS } from "@/lib/location-rules";
 import { diffDays, projectMother, readyForBatch, today, TRANSPLANT_DAY } from "@/lib/schedule";
@@ -50,6 +51,7 @@ function MothersPage() {
   const [loc, setLoc] = useState(search.location ?? "all");
   const [strain, setStrain] = useState("all");
   const [sortBy, setSortBy] = useState<SortBy>("newest");
+  const [query, setQuery] = useState("");
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [dialog, setDialog] = useState<"location" | "status" | null>(null);
@@ -59,13 +61,16 @@ function MothersPage() {
 
   if (isLoading) return <Loading />;
   const now = today();
+  const q = query.trim().toLowerCase();
   const filtered = (mothers ?? []).filter((m) =>
     (stage === "all" || (stage === "active" ? m.stage !== "ended" : m.stage === stage)) &&
     (loc === "all" || m.location === loc) && (strain === "all" || m.strain_id === strain))
     .map((m) => {
       const s = strains?.find((x) => x.id === m.strain_id);
       return { m, s, p: s ? projectMother(m, s, now) : null };
-    });
+    })
+    .filter(({ m, s }) => !q || [m.label, s?.code ?? "", stageLabel(m.stage), locationLabel(m.location), m.source_batch == null ? "" : `b${m.source_batch}`]
+      .some((text) => text.toLowerCase().includes(q)));
   const code = (r: (typeof filtered)[number]) => r.s?.code ?? "";
   const byLabel = (a: (typeof filtered)[number], b: (typeof filtered)[number]) => a.m.label.localeCompare(b.m.label, undefined, { numeric: true });
   const rows = sortBy === "newest" ? filtered : [...filtered].sort((a, b) =>
@@ -140,6 +145,7 @@ function MothersPage() {
           <MotherForm trigger={<Button size="sm"><Plus className="h-4 w-4" /> Add</Button>} />
         </div>
       } />
+      <SearchInput value={query} onChange={setQuery} placeholder="Search mothers" />
       <div className="mb-4 flex flex-wrap gap-2">
         <select aria-label="Stage" className={sel} value={stage} onChange={(e) => setStage(e.target.value)}>
           <option value="active">Active</option><option value="cube">In cube</option><option value="potted">Potted</option><option value="ended">Ended</option><option value="all">All</option>
@@ -158,7 +164,7 @@ function MothersPage() {
           <span className="text-sm text-muted-foreground" aria-live="polite">{selected.length} selected</span>
         </div>
       )}
-      {list.length === 0 ? <Empty>No mothers yet. Pull moms from a batch on the Batches page, or add one here.</Empty> : (
+      {list.length === 0 ? q ? <Empty>No mothers match</Empty> : <Empty>No mothers yet. Pull moms from a batch on the Batches page, or add one here.</Empty> : (
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map(({ m, s, p }) => {
             const inClone = !!m.clone_date && !!m.selected_date && now < m.selected_date;
