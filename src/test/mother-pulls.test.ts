@@ -8,7 +8,7 @@ describe("exact mother pulls", () => {
     const batch = batchInfo(246);
     const rows = buildMotherPull(batch, strains, { bd: 1, ps: 0 }, [], batch.transplant);
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ strain_id: "bd", source_batch: 246, supplies_batch: 255, clone_date: "2026-11-06", selected_date: "2026-11-30" });
+    expect(rows[0]).toMatchObject({ strain_id: "bd", source_batch: 246, supplies_batch: 258, clone_date: "2026-11-06", selected_date: "2026-11-30" });
   });
   it("adds multiple mothers without reusing existing or ended tags", () => {
     const rows = buildMotherPull(batchInfo(246), strains, { bd: 2 }, [{ label: "BD-246-A", strain_id: "bd", source_batch: 246 }], "2026-12-05");

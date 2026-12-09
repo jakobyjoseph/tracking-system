@@ -9,11 +9,11 @@ describe("batch rotation", () => {
     expect(setForBatch(249)).toBe(2);
     expect(setForBatch(250)).toBe(3);
   });
-  it("keeps the nine-batch supply offset on the corrected dates", () => {
+  it("keeps the twelve-batch supply offset on the corrected dates", () => {
     const b = batchInfo(246);
     expect(b.vegFlip).toBe("2026-12-16");
-    expect(b.suppliesBatch).toBe(255);
-    expect(batchInfo(247).suppliesBatch).toBe(256);
+    expect(b.suppliesBatch).toBe(258);
+    expect(batchInfo(247).suppliesBatch).toBe(259);
   });
   it("B250 starts Wednesday December 2 with Friday December 4 as day 1", () => {
     expect(batchInfo(250).cloneStart).toBe("2026-12-02");

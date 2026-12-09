@@ -41,3 +41,8 @@ Validation: app diagnostics are clear and all 24 unit tests passed. No browser t
 # Part 8: Flip day and supply batch
 - [x] 1. Flip date still counts as veg; flower (unusable) starts the day after.
 - [x] 2. Mothers tab shows and searches the supply batch.
+
+# Part 9: Supply offset correction
+- [x] 1. SUPPLY_OFFSET is 12 (code, placeholder).
+- [ ] 2. Tests updated for the 12-batch offset.
+- [ ] 3. Existing mothers' supply batches corrected.

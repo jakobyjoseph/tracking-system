@@ -73,7 +73,7 @@ export function MotherForm({ mother, trigger }: { mother?: Mother; trigger: Reac
             <Input id="m-label" value={f.label} onChange={(e) => set("label", e.target.value)} placeholder="SC-246-A" required />
           </div>
           <div className="grid gap-1.5"><Label htmlFor="m-src">Pulled from batch</Label><Input id="m-src" type="number" value={f.source_batch} onChange={(e) => onSourceBatch(e.target.value)} placeholder="246" /></div>
-          <div className="grid gap-1.5"><Label htmlFor="m-sup">Supplies batch</Label><Input id="m-sup" type="number" value={f.supplies_batch} onChange={(e) => set("supplies_batch", e.target.value)} placeholder="255" /></div>
+          <div className="grid gap-1.5"><Label htmlFor="m-sup">Supplies batch</Label><Input id="m-sup" type="number" value={f.supplies_batch} onChange={(e) => set("supplies_batch", e.target.value)} placeholder="258" /></div>
           <div className="grid gap-1.5"><Label htmlFor="m-stage">Stage</Label>
             <select id="m-stage" className={sel} value={f.stage} onChange={(e) => set("stage", e.target.value)}>{STAGES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select></div>
           <div className="grid gap-1.5"><Label htmlFor="m-loc">Location</Label>

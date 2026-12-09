@@ -5,7 +5,7 @@ export const ANCHOR_SET = 2;
 /** Day 1 (Friday) in the clone room for the anchor batch. */
 export const ANCHOR_DAY1 = "2026-11-06";
 /** Mothers pulled from batch N supply clones for batch N + SUPPLY_OFFSET. */
-export const SUPPLY_OFFSET = 9;
+export const SUPPLY_OFFSET = 12;
 export const TRANSPLANT_DAY = 25;
 export const VEG_DAYS = 16;
 export const POT_SPOTS = 50;
