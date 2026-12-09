@@ -50,12 +50,19 @@ describe("batch phase", () => {
     expect(batchPhase(b, "2026-11-06")).toEqual({ phase: "clone", day: 1 });
     expect(batchPhase(b, "2026-11-29")).toEqual({ phase: "clone", day: 24 });
   });
-  it("is in veg from transplant day for 16 days", () => {
+  it("is in veg from transplant day through the flip date", () => {
     expect(batchPhase(b, "2026-11-30")).toEqual({ phase: "veg", day: 1 });
     expect(batchPhase(b, "2026-12-15")).toEqual({ phase: "veg", day: 16 });
+    expect(batchPhase(b, "2026-12-16")).toEqual({ phase: "veg", day: 17 });
   });
-  it("is in flower from the flip date", () => {
-    expect(batchPhase(b, "2026-12-16")).toEqual({ phase: "flower", day: 1 });
+  it("is in flower from the day after the flip date", () => {
+    expect(batchPhase(b, "2026-12-17")).toEqual({ phase: "flower", day: 1 });
+  });
+  it("B245 flips on December 9 and is still veg that day, flower from December 10", () => {
+    const b245 = batchInfo(245);
+    expect(b245.vegFlip).toBe("2026-12-09");
+    expect(batchPhase(b245, "2026-12-09")).toEqual({ phase: "veg", day: 17 });
+    expect(batchPhase(b245, "2026-12-10")).toEqual({ phase: "flower", day: 1 });
   });
 });
 

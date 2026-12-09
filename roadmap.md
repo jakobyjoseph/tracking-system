@@ -37,3 +37,7 @@ Validation: app diagnostics are clear and all 24 unit tests passed. No browser t
 - [x] 1. Current batch card shows only one "CLONING THIS WEEK" badge.
 - [x] 2. Clone badge reads "Clone · day N".
 - [x] 3. Search bars on Mothers and Batches pages.
+
+# Part 8: Flip day and supply batch
+- [x] 1. Flip date still counts as veg; flower (unusable) starts the day after.
+- [x] 2. Mothers tab shows and searches the supply batch.

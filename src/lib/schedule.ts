@@ -87,8 +87,9 @@ export interface BatchPhase {
 export function batchPhase(b: BatchInfo, on: string = today()): BatchPhase {
   if (on < b.cloneStart) return { phase: "upcoming", day: null };
   if (on < b.transplant) return { phase: "clone", day: on >= b.day1 ? diffDays(on, b.day1) + 1 : null };
-  if (on < b.vegFlip) return { phase: "veg", day: diffDays(on, b.transplant) + 1 };
-  return { phase: "flower", day: diffDays(on, b.vegFlip) + 1 };
+  // The flip date itself still counts as veg; flower starts the day after.
+  if (on <= b.vegFlip) return { phase: "veg", day: diffDays(on, b.transplant) + 1 };
+  return { phase: "flower", day: diffDays(on, b.vegFlip) };
 }
 
 export interface StrainTiming {

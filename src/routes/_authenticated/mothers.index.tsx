@@ -69,7 +69,7 @@ function MothersPage() {
       const s = strains?.find((x) => x.id === m.strain_id);
       return { m, s, p: s ? projectMother(m, s, now) : null };
     })
-    .filter(({ m, s }) => !q || [m.label, s?.code ?? "", stageLabel(m.stage), locationLabel(m.location), m.source_batch == null ? "" : `b${m.source_batch}`]
+    .filter(({ m, s }) => !q || [m.label, s?.code ?? "", stageLabel(m.stage), locationLabel(m.location), m.source_batch == null ? "" : `b${m.source_batch}`, m.supplies_batch == null ? "" : `b${m.supplies_batch}`]
       .some((text) => text.toLowerCase().includes(q)));
   const code = (r: (typeof filtered)[number]) => r.s?.code ?? "";
   const byLabel = (a: (typeof filtered)[number], b: (typeof filtered)[number]) => a.m.label.localeCompare(b.m.label, undefined, { numeric: true });
@@ -175,7 +175,10 @@ function MothersPage() {
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
                   <div className="flex min-w-0 items-start gap-3">
                     {selectMode && <Checkbox aria-label={`Select ${m.label}`} checked={selected.includes(m.id)} onClick={(e) => e.stopPropagation()} onCheckedChange={() => toggleSelected(m.id)} />}
-                    <div className="min-w-0"><p className="truncate font-mono font-semibold">{m.label}</p><p className="text-xs text-muted-foreground">{s?.code} · {stageLabel(m.stage)} · {locationLabel(m.location)}</p></div>
+                    <div className="min-w-0"><p className="truncate font-mono font-semibold">{m.label}</p><p className="text-xs text-muted-foreground">{s?.code} · {stageLabel(m.stage)} · {locationLabel(m.location)}</p>
+                      {m.source_batch != null ? <p className="mt-0.5 text-xs text-muted-foreground">From B{m.source_batch} · {m.supplies_batch != null ? `Supplies B${m.supplies_batch}` : "no supply batch"}</p>
+                        : m.supplies_batch != null ? <p className="mt-0.5 text-xs text-muted-foreground">Supplies B{m.supplies_batch}</p> : null}
+                    </div>
                   </div>
                   {inClone && m.clone_date ? (
                     <p className="text-right font-mono text-xl font-semibold text-primary">{diffDays(now, m.clone_date) + 1}/{TRANSPLANT_DAY}<span className="block font-sans text-xs font-normal text-muted-foreground">clone day</span></p>
