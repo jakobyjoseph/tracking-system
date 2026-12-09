@@ -27,3 +27,8 @@ Validation: app diagnostics are clear and all 24 unit tests passed. No browser t
 - [x] 1. Batch rolls over on the Sunday before its clone Wednesday (Today header, Batches pill/ring/subtitle, test).
 - [x] 2. Mothers tab: phase-aware number (clone day N/25, then days in cube).
 - [x] 3. Mothers tab: "Sort by" select next to the filters.
+
+# Part 6: Batch phases and moms pulled
+- [x] 1. batchPhase helper in schedule.ts with B246 tests.
+- [x] 2. Batch cards: phase badge, "Unusable · in flower" dimming, stronger this-week highlight.
+- [x] 3. Batch cards: "N moms pulled" banner replacing the small pill.

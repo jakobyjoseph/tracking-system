@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeCloneBatch, batchInfo, batchForDate, projectMother, quotaTarget, readyForBatch, setForBatch } from "@/lib/schedule";
+import { activeCloneBatch, batchInfo, batchPhase, batchForDate, projectMother, quotaTarget, readyForBatch, setForBatch } from "@/lib/schedule";
 
 describe("batch rotation", () => {
   it("rotates sets with B246 in Set 2 and B250 in Set 3", () => {
@@ -37,6 +37,25 @@ describe("batch rotation", () => {
     expect(activeCloneBatch("2026-12-06")).toBe(251);
     expect(activeCloneBatch("2026-12-12")).toBe(251);
     expect(activeCloneBatch("2026-12-13")).toBe(252);
+  });
+});
+
+describe("batch phase", () => {
+  const b = batchInfo(246);
+  it("is upcoming before cloning starts", () => {
+    expect(batchPhase(b, "2026-11-03")).toEqual({ phase: "upcoming", day: null });
+  });
+  it("is in clone from Wednesday, counting Friday as day 1", () => {
+    expect(batchPhase(b, "2026-11-04")).toEqual({ phase: "clone", day: null });
+    expect(batchPhase(b, "2026-11-06")).toEqual({ phase: "clone", day: 1 });
+    expect(batchPhase(b, "2026-11-29")).toEqual({ phase: "clone", day: 24 });
+  });
+  it("is in veg from transplant day for 16 days", () => {
+    expect(batchPhase(b, "2026-11-30")).toEqual({ phase: "veg", day: 1 });
+    expect(batchPhase(b, "2026-12-15")).toEqual({ phase: "veg", day: 16 });
+  });
+  it("is in flower from the flip date", () => {
+    expect(batchPhase(b, "2026-12-16")).toEqual({ phase: "flower", day: 1 });
   });
 });
 

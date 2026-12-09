@@ -77,6 +77,20 @@ export function activeCloneBatch(date: string = today()): number {
   return batchForDate(addDays(date, 3));
 }
 
+export type BatchPhaseName = "upcoming" | "clone" | "veg" | "flower";
+export interface BatchPhase {
+  phase: BatchPhaseName;
+  day: number | null;
+}
+
+/** Where a batch is in its life on a given date, from its existing dates only. */
+export function batchPhase(b: BatchInfo, on: string = today()): BatchPhase {
+  if (on < b.cloneStart) return { phase: "upcoming", day: null };
+  if (on < b.transplant) return { phase: "clone", day: on >= b.day1 ? diffDays(on, b.day1) + 1 : null };
+  if (on < b.vegFlip) return { phase: "veg", day: diffDays(on, b.transplant) + 1 };
+  return { phase: "flower", day: diffDays(on, b.vegFlip) + 1 };
+}
+
 export interface StrainTiming {
   cube_days: number;
   pot_days: number;
