@@ -22,3 +22,11 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Managed accounts
+
+Create the initial master user in Lovable Cloud's authentication user management and mark the
+email as confirmed. Set that user's UUID as the server-side `MASTER_ACCOUNT_USER_ID`, then disable
+public sign-ups in the authentication settings. The master can then create accounts from the
+app's **Accounts** page. Those accounts are confirmed without sending email and must change their
+initial password at first sign-in.

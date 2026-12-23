@@ -1,13 +1,20 @@
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
-import { LayoutDashboard, CalendarRange, Sprout, Dna, FlaskConical, LogOut } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { LayoutDashboard, CalendarRange, Sprout, Dna, FlaskConical, LogOut, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { isAccountMaster } from "@/lib/account-admin.functions";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth" });
+    if (
+      data.user.user_metadata["require_password_change"] === true &&
+      location.pathname !== "/change-password"
+    ) {
+      throw redirect({ to: "/change-password" });
+    }
     return { user: data.user };
   },
   component: AppLayout,
@@ -25,6 +32,10 @@ function AppLayout() {
   const { user } = Route.useRouteContext();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const { data: isMaster } = useQuery({
+    queryKey: ["is-account-master"],
+    queryFn: () => isAccountMaster(),
+  });
   async function signOut() {
     await qc.cancelQueries();
     qc.clear();
@@ -39,7 +50,10 @@ function AppLayout() {
           <p className="mt-1 font-display text-sm font-medium uppercase tracking-[0.2em]">Mother Rotation</p>
         </div>
         <nav className="grid gap-1 px-3">
-          {nav.map((n) => (
+          {[
+            ...nav,
+            ...(isMaster ? [{ to: "/accounts" as const, label: "Accounts", icon: Users }] : []),
+          ].map((n) => (
             <Link key={n.to} to={n.to} className="flex items-center gap-3 rounded-md px-3 py-2 text-sm hover:bg-sidebar-accent" activeProps={{ className: "bg-sidebar-accent text-sidebar-primary font-semibold" }}>
               <n.icon className="h-4 w-4" /> {n.label}
             </Link>
@@ -57,9 +71,19 @@ function AppLayout() {
         </header>
         <main className="mx-auto max-w-6xl p-4 md:p-8"><Outlet /></main>
       </div>
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-sidebar-border bg-sidebar md:hidden">
-        {nav.map((n) => (
-          <Link key={n.to} to={n.to} className="flex flex-col items-center gap-0.5 py-2 text-[11px] text-muted-foreground" activeProps={{ className: "text-primary font-semibold" }}>
+      <nav
+        className={`fixed inset-x-0 bottom-0 z-40 grid ${isMaster ? "grid-cols-6" : "grid-cols-5"} border-t border-sidebar-border bg-sidebar md:hidden`}
+      >
+        {[
+          ...nav,
+          ...(isMaster ? [{ to: "/accounts" as const, label: "Accounts", icon: Users }] : []),
+        ].map((n) => (
+          <Link
+            key={n.to}
+            to={n.to}
+            className="flex flex-col items-center gap-0.5 py-2 text-[11px] text-muted-foreground"
+            activeProps={{ className: "text-primary font-semibold" }}
+          >
             <n.icon className="h-5 w-5" /> {n.label}
           </Link>
         ))}
