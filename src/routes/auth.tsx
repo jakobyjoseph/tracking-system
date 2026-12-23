@@ -36,6 +36,7 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [resending, setResending] = useState(false);
   const [sent, setSent] = useState(false);
 
   useEffect(() => {
@@ -51,19 +52,39 @@ function AuthPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
+    const normalizedEmail = email.trim().toLowerCase();
+    const emailRedirectTo = window.location.origin + "/auth";
     if (mode === "in") {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
       if (error) toast.error(error.message);
     } else {
       const { error } = await supabase.auth.signUp({
-        email,
+        email: normalizedEmail,
         password,
-        options: { emailRedirectTo: window.location.origin, data: { full_name: name } },
+        options: { emailRedirectTo, data: { full_name: name.trim() } },
       });
       if (error) toast.error(error.message);
       else setSent(true);
     }
     setBusy(false);
+  }
+
+  async function resendConfirmation() {
+    setResending(true);
+    const normalizedEmail = email.trim().toLowerCase();
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: normalizedEmail,
+      options: { emailRedirectTo: window.location.origin + "/auth" },
+    });
+    if (error) toast.error(error.message);
+    else toast.success("Confirmation email sent.");
+    setResending(false);
+  }
+
+  function switchMode() {
+    setSent(false);
+    setMode(mode === "in" ? "up" : "in");
   }
 
   async function social(provider: "google" | "lovable") {
@@ -79,7 +100,15 @@ function AuthPage() {
         <p className="font-mono text-[10px] text-muted-foreground">TEAM WORKSPACE</p>
         <h1 className="mt-3 text-2xl font-extrabold">{mode === "in" ? "Sign in" : "Create your account"}</h1>
         {sent ? (
-          <p className="mt-4 text-sm text-muted-foreground">Check your email to confirm your account, then come back and sign in.</p>
+          <>
+            <p className="mt-4 text-sm text-muted-foreground">Check {email.trim()} for a confirmation link. If it does not arrive, resend it below.</p>
+            <Button type="button" variant="outline" className="mt-4 w-full" disabled={resending} onClick={resendConfirmation}>
+              {resending ? "Sending..." : "Resend confirmation email"}
+            </Button>
+            <Button type="button" variant="link" className="mt-3 h-auto w-full whitespace-normal px-0 text-xs" onClick={switchMode}>
+              Back to sign in
+            </Button>
+          </>
         ) : (
           <>
             <div className="mt-6 grid gap-2">
@@ -99,7 +128,7 @@ function AuthPage() {
               <div className="grid gap-1.5"><Label htmlFor="password">Password</Label><Input id="password" type="password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
               <Button type="submit" disabled={busy} className="mt-2">{mode === "in" ? "Sign in" : "Create account"}<ArrowRight /></Button>
             </form>
-            <Button type="button" variant="link" className="mt-4 h-auto w-full whitespace-normal px-0 text-xs" onClick={() => setMode(mode === "in" ? "up" : "in")}>
+            <Button type="button" variant="link" className="mt-4 h-auto w-full whitespace-normal px-0 text-xs" onClick={switchMode}>
               {mode === "in" ? "New here? Create an account" : "Already have an account? Sign in"}
             </Button>
           </>
